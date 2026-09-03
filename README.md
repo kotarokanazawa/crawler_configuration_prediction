@@ -30,7 +30,7 @@ ros2 launch crawler_configuration_prediction terrain_polynomial.launch.py
 ros2 launch crawler_configuration_prediction pcd_global_planning.launch.py
 ```
 ![Global path planning in RViz](pic/pathplanning.png)
-![Global planning with the configuration costmap in RViz](pic/planningwithcostmap.png)
+<!-- ![Global planning with the configuration costmap in RViz](pic/planningwithcostmap.png) -->
 
 
 ## License
