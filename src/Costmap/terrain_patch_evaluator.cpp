@@ -522,10 +522,10 @@ double calcContactRatio(
         if (!inBelt(y)) continue;
 
         const double zp = evalPolyZ(terms, x, y);
-        const double gap = zp - z - dz;
+        const double gap = std::fabs(zp - z);
 
         ++total;
-        if (gap < 0.0) ++contact;
+        if (gap < dz) ++contact;
     }
 
     if (total <= 0) return 0.0;
