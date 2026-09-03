@@ -1,0 +1,12 @@
+/**:
+  ros__parameters:
+    body_length: 0.45
+    body_width: 0.45
+    body_gap: 0.244
+    body_thickness: 0.10
+
+    flipper_length: 0.29
+    flipper_position: 0.225
+    flipper_width: 0.025
+
+    wheel_radius: 0.082
