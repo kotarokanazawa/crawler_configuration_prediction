@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ========= 材質定義 ========= -->
+  <material name="flipper_colors">
+    <color rgba="0.6 0.6 0.6 1"/>
+  </material>
+  <material name="flipper_belt_colors">
+    <color rgba="0.6 0.6 0.6 1"/>
+  </material>
+  <material name="body_colors">
+    <color rgba="0.6 0.6 0.6 1"/>
+  </material>
+
+  <!-- ========= 汎用慣性テンプレート ========= -->
+  <xacro:macro name="inertia_box" params="mass lx ly lz">
+    <inertia ixx="${mass*(ly*ly + lz*lz)/12.0}"
+             iyy="${mass*(lx*lx + lz*lz)/12.0}"
+             izz="${mass*(lx*lx + ly*ly)/12.0}"
+             ixy="0" ixz="0" iyz="0"/>
+  </xacro:macro>
+
+  <!-- ========= main_body（左右2枚） ========= -->
+  <xacro:macro name="main_body_pair" params="
+      parent
+      body_length:=0.45
+      body_thickness:=0.1
+      body_radius:=0.082
+      mass:=15.0
+      body_gap:=0.244
+      z_offset:=0.0
+  ">
+    <xacro:property name="body_width" value="${2 * body_radius}"/>
+
+    <!-- ========= Left Side ========= -->
+    <joint name="mainbelt_left_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child  link="mainbelt_left"/>
+      <origin xyz="0 ${body_gap/2} 0" rpy="0 0 0"/>
+      <limit effort="1000" velocity="1.0" upper="100" lower="-100"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <link name="mainbelt_left">
+      <visual>
+        <geometry>
+          <box size="${body_length} ${body_thickness} ${body_width}"/>
+        </geometry>
+        <material name="body_colors"/>
+      </visual>
+      <visual>
+        <origin xyz="${ body_length/2} 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${body_radius}" length="${body_thickness}"/>
+        </geometry>
+        <material name="body_colors"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_length/2} 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${body_radius}" length="${body_thickness}"/>
+        </geometry>
+        <material name="body_colors"/>
+      </visual>
+
+      <collision>
+        <geometry>
+          <box size="${body_length} ${body_thickness} ${body_width}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <mass value="${mass}"/>
+        <xacro:inertia_box mass="${mass}" lx="${body_length}" ly="${body_thickness}" lz="${body_width}"/>
+      </inertial>
+    </link>
+
+    <!-- ========= Right Side ========= -->
+    <joint name="mainbelt_right_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child  link="mainbelt_right"/>
+      <origin xyz="0 ${-body_gap/2} 0" rpy="0 0 0"/>
+      <limit effort="1000" velocity="1.0" upper="100" lower="-100"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <link name="mainbelt_right">
+      <visual>
+        <geometry>
+          <box size="${body_length} ${body_thickness} ${body_width}"/>
+        </geometry>
+        <material name="body_colors"/>
+      </visual>
+      <visual>
+        <origin xyz="${ body_length/2} 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${body_radius}" length="${body_thickness}"/>
+        </geometry>
+        <material name="body_colors"/>
+      </visual>
+      <visual>
+        <origin xyz="${-body_length/2} 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${body_radius}" length="${body_thickness}"/>
+        </geometry>
+        <material name="body_colors"/>
+      </visual>
+
+      <collision>
+        <geometry>
+          <box size="${body_length} ${body_thickness} ${body_width}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <mass value="${mass}"/>
+        <xacro:inertia_box mass="${mass}" lx="${body_length}" ly="${body_thickness}" lz="${body_width}"/>
+      </inertial>
+    </link>
+
+    <!-- Transmissions -->
+    <transmission name="trans_mainbelt_left">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="mainbelt_left_joint">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="actuator_mainbelt_left">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+
+    <transmission name="trans_mainbelt_right">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="mainbelt_right_joint">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="actuator_mainbelt_right">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+  </xacro:macro>
+
+  <!-- ========= flipper（1枚） ========= -->
+  <xacro:macro name="flipper" params="
+      LR FR parent
+      flipper_length:=0.29
+      flipper_thickness:=0.025
+      flipper_radius:=0.082
+      mass:=1.5
+      x_offset:=0.225
+      y_offset:=0.184
+      z_offset:=0.0
+      y_roller:=0.048
+      joint_vel:=1.0
+      joint_effort:=10000
+  ">
+    <xacro:property name="flipper_width" value="${2 * flipper_radius}"/>
+    <xacro:property name="lr_sign" value="${1 if LR=='left'  else -1}"/>
+    <xacro:property name="fr_sign" value="${1 if FR=='front' else -1}"/>
+
+    <xacro:property name="jx" value="${fr_sign * x_offset}"/>
+    <xacro:property name="jy" value="${lr_sign * y_offset}"/>
+    <xacro:property name="jz" value="${z_offset}"/>
+
+    <xacro:property name="r_roll"  value="${pi if LR=='left'  else 0}"/>
+    <xacro:property name="r_pitch" value="${0  if FR=='front' else -pi}"/>
+    <xacro:property name="r_yaw"   value="${pi}"/>
+
+    <xacro:property name="flipper_name" value="flipper_${LR}_${FR}"/>
+    <xacro:property name="joint_name"   value="joint_${LR}_${FR}"/>
+    <xacro:property name="trans_name"   value="trans_${LR}_${FR}"/>
+
+    <xacro:property name="axis_y" value="${-fr_sign*lr_sign}"/>
+
+    <joint name="${joint_name}" type="revolute">
+      <parent link="${parent}"/>
+      <child  link="${flipper_name}"/>
+      <axis xyz="0 ${axis_y} 0"/>
+      <limit lower="${-pi}" upper="${pi}" velocity="${joint_vel}" effort="${joint_effort}"/>
+      <origin xyz="${jx} ${jy} ${jz}" rpy="${r_roll} ${r_pitch} ${r_yaw}"/>
+    </joint>
+
+    <link name="${flipper_name}">
+      <visual>
+        <origin xyz="${-flipper_length/2} ${y_roller} 0"/>
+        <geometry>
+          <box size="${flipper_length} ${flipper_thickness} ${flipper_width}"/>
+        </geometry>
+        <material name="flipper_colors"/>
+      </visual>
+      <visual>
+        <origin xyz="0 ${y_roller} 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${flipper_radius}" length="${flipper_thickness}"/>
+        </geometry>
+      </visual>
+      <visual>
+        <origin xyz="${-flipper_length} ${y_roller} 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${flipper_radius}" length="${flipper_thickness}"/>
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${-flipper_length/2} ${y_roller} 0"/>
+        <geometry>
+          <box size="${flipper_length} ${flipper_thickness} ${flipper_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${-flipper_length/2} ${y_roller} 0"/>
+        <mass value="${mass}"/>
+        <xacro:inertia_box mass="${mass}"
+                           lx="${flipper_length}"
+                           ly="${flipper_thickness}"
+                           lz="${flipper_width}"/>
+      </inertial>
+    </link>
+
+    <transmission name="${trans_name}">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="${joint_name}">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="actuator_${LR}_${FR}">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+  </xacro:macro>
+
+  <!-- ========= flipper_pair（左右前後まとめ） ========= -->
+  <xacro:macro name="flipper_pair" params="
+      LR parent
+      flipper_length:=0.29
+      flipper_thickness:=0.025
+      flipper_radius:=0.082
+      mass:=1.5
+      x_offset:=0.225
+      y_offset:=0.184
+      z_offset:=0.0
+      y_roller:=0.048
+      joint_vel:=1.0
+      joint_effort:=10000
+  ">
+    <xacro:flipper LR="${LR}" FR="front" parent="${parent}"
+                   flipper_length="${flipper_length}"
+                   flipper_thickness="${flipper_thickness}"
+                   flipper_radius="${flipper_radius}"
+                   mass="${mass}"
+                   x_offset="${x_offset}" y_offset="${y_offset}" z_offset="${z_offset}"
+                   y_roller="${y_roller}"
+                   joint_vel="${joint_vel}" joint_effort="${joint_effort}"/>
+    <xacro:flipper LR="${LR}" FR="rear"  parent="${parent}"
+                   flipper_length="${flipper_length}"
+                   flipper_thickness="${flipper_thickness}"
+                   flipper_radius="${flipper_radius}"
+                   mass="${mass}"
+                   x_offset="${x_offset}" y_offset="${y_offset}" z_offset="${z_offset}"
+                   y_roller="${y_roller}"
+                   joint_vel="${joint_vel}" joint_effort="${joint_effort}"/>
+  </xacro:macro>
+
+</robot>

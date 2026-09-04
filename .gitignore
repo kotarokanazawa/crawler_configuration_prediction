@@ -1,0 +1,14 @@
+/build/
+/install/
+/log/
+/.colcon/
+/.vscode/
+/.idea/
+__pycache__/
+*.py[cod]
+*.csv
+*.png
+
+# Keep README screenshots in the public repository.
+!pic/
+!pic/*.png

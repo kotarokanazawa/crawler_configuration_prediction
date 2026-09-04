@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<robot name="crawler" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- マクロ群の読み込み -->
+  <xacro:include filename="$(find crawler_configuration_prediction)/xacro/basic_crawler.macro.xacro"/>
+
+  <!-- ベース -->
+  <xacro:property name="WHITE" value="1 1 1 1" />
+  <link name="base_footprint"/>
+  <joint name="plane2base" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.088" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link"/>
+
+  <!-- メインボディ -->
+  <xacro:main_body_pair parent="base_link"
+                        body_length="0.45"
+                        body_thickness="0.1"
+                        body_radius="0.082"
+                        body_gap="0.244"
+                        mass="15.0"/>
+
+  <!-- フリッパ -->
+  <xacro:flipper_pair LR="left"  parent="base_link"
+                      flipper_length="0.29"
+                      flipper_radius="0.082"
+                      flipper_thickness="0.025"
+                      x_offset="0.225" y_offset="0.184"/>
+
+  <xacro:flipper_pair LR="right" parent="base_link"
+                      flipper_length="0.29"
+                      flipper_radius="0.082"
+                      flipper_thickness="0.025"
+                      x_offset="0.225" y_offset="0.184"/>
+
+</robot>
