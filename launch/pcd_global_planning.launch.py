@@ -28,7 +28,7 @@ def generate_launch_description():
         DeclareLaunchArgument('start_y', default_value='-0.6'),
         DeclareLaunchArgument('start_yaw', default_value='0.0'),
         DeclareLaunchArgument('goal_x', default_value='3.0'),
-        DeclareLaunchArgument('goal_y', default_value='-0.6'),
+        DeclareLaunchArgument('goal_y', default_value='0.6'),
         DeclareLaunchArgument('goal_yaw', default_value='0.0'),
     ]
 
@@ -88,6 +88,7 @@ def generate_launch_description():
             'alternate_goal_topic': '/goal_pose',
             'use_odom_start': False,
             'use_parameter_goal': True,
+            'best_effort_path': False,
             'replan_on_map_update': False,
             'start.x': ParameterValue(
                 LaunchConfiguration('start_x'), value_type=float),

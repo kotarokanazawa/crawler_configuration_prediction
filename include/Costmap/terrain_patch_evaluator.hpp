@@ -315,7 +315,7 @@ public:
 private:
   RobotGeometry geom_;
   PatchWindow window_;
-  bool use_flipper_aware_contact_ratio_{false};
+  bool use_flipper_aware_contact_ratio_{true};
   bool capture_convex_envelope_{false};
 
   ReferenceType reference_type_{ReferenceType::ELEVATION};

@@ -1,6 +1,6 @@
 #include "Regression/PolynomialFitting.h"
 
-#include <Eigen/QR>
+#include <Eigen/Cholesky>
 
 #include <algorithm>
 #include <cmath>
@@ -25,7 +25,16 @@ void PolynomialFitting::train(
     }
   }
 
-  coefficients_ = design.completeOrthogonalDecomposition().solve(output_train);
+  const Eigen::MatrixXd normal_matrix = design.transpose() * design;
+  const Eigen::MatrixXd normal_rhs = design.transpose() * output_train;
+  Eigen::LDLT<Eigen::MatrixXd> solver(normal_matrix);
+  if (solver.info() != Eigen::Success) {
+    throw std::runtime_error("Failed to decompose polynomial normal equation.");
+  }
+  coefficients_ = solver.solve(normal_rhs);
+  if (solver.info() != Eigen::Success) {
+    throw std::runtime_error("Failed to solve polynomial normal equation.");
+  }
   for (std::size_t index = 0; index < polynomial_.size(); ++index) {
     polynomial_[index].second.coefficient =
       coefficients_(static_cast<Eigen::Index>(index), 0);

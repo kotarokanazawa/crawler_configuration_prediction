@@ -135,7 +135,7 @@ private:
     int reference_type_{0};
     int method_body_{0};
     int method_flipper_{0};
-    bool use_flipper_aware_contact_ratio_{false};
+    bool use_flipper_aware_contact_ratio_{true};
 
     TerrainPatchEvaluator::RobotGeometry geom_;
     TerrainPatchEvaluator::PatchWindow window_;

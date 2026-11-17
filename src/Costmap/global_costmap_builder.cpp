@@ -243,7 +243,7 @@ GlobalCostmapBuilder::GlobalCostmapBuilder(const rclcpp::NodeOptions& options)
     method_body_     = this->declare_parameter<int>("method_body", 0);
     method_flipper_  = this->declare_parameter<int>("method_flipper", 0);
     use_flipper_aware_contact_ratio_ =
-      this->declare_parameter<bool>("use_flipper_aware_contact_ratio", false);
+      this->declare_parameter<bool>("use_flipper_aware_contact_ratio", true);
 
     
     geom_.body_length     = this->declare_parameter<double>("body_length",     geom_.body_length);

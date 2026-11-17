@@ -522,10 +522,10 @@ double calcContactRatio(
         if (!inBelt(y)) continue;
 
         const double zp = evalPolyZ(terms, x, y);
-        const double gap = std::fabs(zp - z);
+        const double gap = zp - z - dz;
 
         ++total;
-        if (gap < dz) ++contact;
+        if (gap < 0.0) ++contact;
     }
 
     if (total <= 0) return 0.0;
@@ -826,7 +826,7 @@ PatchResult TerrainPatchEvaluator::evaluate(const Pose2D& pose) const
   {
     const double applied_height = 0.02;
     const double contact_length = use_flipper_aware_contact_ratio_
-      ? geom_.body_length + 2.0 * geom_.flipper_length
+      ? geom_.body_length + 2.0 * (geom_.flipper_length + geom_.wheel_radius)
       : geom_.body_length;
     const double contact_ratio =
       calcContactRatio(r.terms, points_local,
@@ -835,6 +835,12 @@ PatchResult TerrainPatchEvaluator::evaluate(const Pose2D& pose) const
                        ((geom_.body_width - geom_.body_thickness) / 2.0) *
                          std::cos(roll),
                        contact_length * std::cos(pitch));
+    // calcContactRatio(r.terms, points_local,
+    //                    applied_height,
+    //                    geom_.body_thickness,
+    //                    ((geom_.body_width - geom_.body_thickness) / 2.0),
+    //                    contact_length);
+
     r.contact_ratio = contact_ratio;
   }
 
