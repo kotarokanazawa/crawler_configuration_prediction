@@ -1,7 +1,11 @@
 # Crawler Configuration Prediction (ROS 2)
 
-This repository is currently under review. 
-Detailed documentation will be made publicly available after acceptance.
+This repository provides a geometry-based framework for configuration
+prediction, traversability estimation, and path planning for
+articulated crawler robots.
+
+The details of the proposed framework will be available soon
+in our forthcoming journal paper.
 
 ## Installation
 
@@ -39,4 +43,10 @@ BSD 3-Clause. See [LICENSE](LICENSE).
 
 ## Citation
 
-Paper is now preparing.
+Our journal paper has been accepted for publication
+and will be available soon！
+
+Citation information will be updated upon publication.
+
+## Presentation Video
+https://youtu.be/ENOmpySWnIA
